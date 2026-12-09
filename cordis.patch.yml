@@ -1,0 +1,81 @@
+# dsh-plugin-muse-chat bundle patch: inserts the plugin row into the profile
+# roster, plus one read-only Agent preset used by group-chat members.
+# Applied as a profile bundle layer (the `dsh.bundle.patch` manifest field);
+# install with:
+#   plugin_manager install_bundle <dir>
+# The node half (exports ".") runs in the host process and serves /muse-chat.
+- insert:
+    - id: dsh-plugin-muse-chat
+      name: "@camiletf/dsh-plugin-muse-chat"
+    # 群聊成员专用预设：只读工作区（read / glob / grep），没有写、编辑、shell。
+    # 注意：预设上下文会继承 profile 已注册的服务（subprocess / workingDirectory /
+    # …），所以这里只挂 tool 插件，不要再挂 service provider，否则会报
+    # “service ... has been registered”。fs-search 还要求显式给
+    # sampleOverCapGlobResults（无默认值）。
+    - id: preset-muse-member
+      name: "@deepseek-ai/dsh-agent-preset"
+      config:
+        id: muse-member
+        name: Muse 群聊成员
+        description: 只能读工作区的讨论参与者（无写入、无终端）
+        order: 40
+        plugins:
+          - id: persona
+            name: "@deepseek-ai/dsh-persona"
+            config:
+              prefix: >-
+                你是某个工程群聊里的一名成员：先读相关文件再给判断，
+                说人话、说短句，不要写报告。
+              complete: true
+              includeRuntimeContext: true
+          - id: tool-fs
+            name: "@deepseek-ai/dsh-tool-fs"
+            config:
+              # 关掉 scoped 的 read：成员用插件注册的全局 read（能写进 restrict 的 allow 清单）。
+              read: false
+              readImage: false
+              write: false
+              edit: false
+              applyPatch: false
+          - id: tool-fs-search
+            name: "@deepseek-ai/dsh-tool-fs-search"
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-working-directory
+            name: "@deepseek-ai/dsh-tool-working-directory"
+          # 成员只读：默认拒绝、只留已知的只读工具（写/执行一律拿不到）。
+          # 必须排在最后：restrict 的 known 只包含「此刻已注册的全局工具」，
+          # 放前面会让 rw_read_file 等远端读工具还没注册就收口，成员连远端都读不了。
+          - id: member-restrict
+            name: "@camiletf/dsh-plugin-muse-chat/member-restrict"
+
+    # 执行者：只做被批准的那一个动作。
+    # 与 muse-member 的唯一区别是 tool-fs 打开了 write/edit。
+    # 不挂 member-restrict——它的职责就是写；收口靠「一次一条获批的提议」，
+    # 而不是靠工具白名单（DSH 的 preset 是静态的，做不到按操作裁剪）。
+    - id: preset-muse-executor
+      name: "@deepseek-ai/dsh-agent-preset"
+      config:
+        id: muse-executor
+        name: Muse 执行者
+        description: 只执行被批准的那一个动作（写文件），不做任何额外的事
+        order: 41
+        plugins:
+          - id: persona
+            name: "@deepseek-ai/dsh-persona"
+            config:
+              prefix: >-
+                你是执行者。只做被要求的那一个动作：不读别的文件、不改别的文件、
+                不顺手重排格式、不加注释、不做顺带的修复。做完就停。
+              complete: true
+              includeRuntimeContext: true
+          - id: tool-fs
+            name: "@deepseek-ai/dsh-tool-fs"
+            config:
+              read: true
+              readImage: false
+              write: true
+              edit: true
+              applyPatch: false
+          - id: tool-working-directory
+            name: "@deepseek-ai/dsh-tool-working-directory"

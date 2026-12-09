@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Three members discussing in a session tab">
+  <!-- 成员栏 -->
+  <rect x="32" y="44" width="150" height="212" rx="16" fill="#e9eef5" stroke="#c7d3e1" stroke-width="1.5"/>
+  <g>
+    <circle cx="62" cy="88" r="17" fill="#3a6ea8"/>
+    <rect x="88" y="80" width="64" height="8" rx="4" fill="#8fa2b8"/>
+    <rect x="88" y="94" width="40" height="7" rx="3.5" fill="#c2cedb"/>
+  </g>
+  <g>
+    <circle cx="62" cy="150" r="17" fill="#6f9a6a"/>
+    <rect x="88" y="142" width="54" height="8" rx="4" fill="#8fa2b8"/>
+    <rect x="88" y="156" width="34" height="7" rx="3.5" fill="#c2cedb"/>
+  </g>
+  <g>
+    <circle cx="62" cy="212" r="17" fill="#c08a4a"/>
+    <rect x="88" y="204" width="58" height="8" rx="4" fill="#8fa2b8"/>
+    <rect x="88" y="218" width="38" height="7" rx="3.5" fill="#c2cedb"/>
+  </g>
+
+  <!-- 群聊气泡 -->
+  <g>
+    <rect x="210" y="48" width="250" height="62" rx="16" fill="#e9eef5" stroke="#c7d3e1" stroke-width="1.5"/>
+    <path d="M226 110v12l14-12Z" fill="#e9eef5" stroke="#c7d3e1" stroke-width="1.5"/>
+    <rect x="228" y="68" width="180" height="8" rx="4" fill="#9fb0c4"/>
+    <rect x="228" y="84" width="122" height="8" rx="4" fill="#c2cedb"/>
+  </g>
+  <g>
+    <rect x="320" y="126" width="270" height="72" rx="16" fill="#3a6ea8"/>
+    <rect x="340" y="148" width="200" height="8" rx="4" fill="#dce7f4"/>
+    <rect x="340" y="164" width="150" height="8" rx="4" fill="#b9cde5"/>
+    <circle cx="572" cy="142" r="9" fill="#8fb3d9"/>
+  </g>
+  <g>
+    <rect x="210" y="216" width="210" height="48" rx="16" fill="#e9eef5" stroke="#c7d3e1" stroke-width="1.5"/>
+    <rect x="228" y="232" width="140" height="8" rx="4" fill="#9fb0c4"/>
+    <rect x="228" y="246" width="96" height="8" rx="4" fill="#c2cedb"/>
+  </g>
+
+  <!-- 参与人数：三个小圆点 -->
+  <circle cx="540" cy="64" r="5" fill="#3a6ea8"/>
+  <circle cx="556" cy="64" r="5" fill="#6f9a6a"/>
+  <circle cx="572" cy="64" r="5" fill="#c08a4a"/>
+</svg>

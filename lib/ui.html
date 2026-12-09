@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Muse 群聊 · DSH</title>
+<style>
+:root{
+  --bg:#f5f1ec; --panel:#fbf9f6; --panel-2:#f0ebe5; --line:#e5ddd4;
+  --text:#292724; --muted:#89837b; --soft:#aaa39a; --accent:#b45e43;
+  --accent-dark:#93472f; --green:#668b65; --green-bg:#e8f0e5;
+  --blue:#587c9a; --blue-bg:#eaf0f5; --shadow:0 12px 35px rgba(61,45,32,.07);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{height:100%;min-height:560px;display:flex;flex-direction:column;overflow:hidden;background:var(--panel)}
+.topbar{height:58px;flex:0 0 58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:rgba(251,249,246,.92)}
+.title-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+.title-wrap h1{font-size:15px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px}
+.mode{font-size:11px;color:#9a8e83;background:#f1ece6;border-radius:6px;padding:4px 7px;white-space:nowrap}
+.top-actions{display:flex;align-items:center;gap:8px}
+.subtle-btn{border:1px solid var(--line);background:#fffdfa;color:#766e66;border-radius:9px;padding:7px 10px;font-size:12px}
+.stop-btn{border:1px solid #ead4c9;background:#fff8f4;color:var(--accent-dark);border-radius:9px;padding:7px 11px;font-size:12px}
+.icon-btn{border:1px solid var(--line);background:#fffdfa;color:#827a71;font-size:16px;width:32px;height:32px;border-radius:9px}
+.content{flex:1;min-height:0;display:flex;flex-direction:column}
+.discussion-info{padding:12px 26px 10px;border-bottom:1px solid #eee8e1;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fdfbf9}
+.members{display:flex;align-items:center;gap:9px;min-width:0}
+.member-stack{display:flex;align-items:center;padding-left:2px}
+.member-stack .mini{margin-left:-5px;border:2px solid #fdfbf9}
+.mini{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.member-label{font-size:12px;color:#625b54;white-space:nowrap}
+.member-label b{color:#312d29}
+.run-meta{display:flex;align-items:center;gap:12px;color:#918980;font-size:11px;white-space:nowrap}
+.live-dot{width:7px;height:7px;background:#6c9a69;border-radius:50%;display:inline-block;margin-right:5px;box-shadow:0 0 0 3px #e5eee2}
+.live-dot.off{background:#b7b0a8;box-shadow:none}
+.setup{border-bottom:1px solid var(--line);background:#f7f2ed;padding:14px 22px 16px}
+.setup .grid{display:grid;grid-template-columns:minmax(0,1fr) 150px 110px;gap:10px}
+@media (max-width:760px){.setup .grid{grid-template-columns:1fr}}
+.setup label{display:block;font-size:11px;color:#9a9188;margin:0 2px 5px}
+.setup textarea,.setup input,.setup select{width:100%;border:1px solid #ddd3c8;background:#fffdfa;border-radius:10px;padding:8px 10px;color:var(--text);outline:0}
+.setup textarea{resize:vertical;min-height:56px}
+.setup textarea:focus,.setup input:focus,.setup select:focus{border-color:var(--accent)}
+.rows{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.prow{display:grid;grid-template-columns:1.1fr 1fr 1fr 1.6fr auto;gap:8px;align-items:center}
+@media (max-width:760px){.prow{grid-template-columns:1fr 1fr;}}
+.prow .del{border:0;background:transparent;color:#a39a91;font-size:16px;width:28px;height:28px;border-radius:8px}
+.prow .del:hover{background:#ece5dd;color:var(--accent)}
+.setup-actions{display:flex;align-items:center;gap:10px;margin-top:12px}
+.primary{border:1px solid #a85339;background:var(--accent);color:#fff;border-radius:9px;padding:8px 16px;font-weight:600}
+.primary:disabled{opacity:.45;cursor:default}
+.ghost{border:1px dashed #d8c7b8;background:#fbf7f2;color:#6f6459;border-radius:9px;padding:7px 12px}
+.setup-note{font-size:11px;color:#a39a91}
+.timeline{flex:1;min-height:0;overflow:auto;padding:22px clamp(16px,4vw,56px) 18px}
+.date-sep{display:flex;align-items:center;gap:12px;color:#aaa198;font-size:11px;margin:0 auto 20px;max-width:600px}
+.date-sep:before,.date-sep:after{content:"";height:1px;background:#eee8e1;flex:1}
+.message{display:flex;gap:11px;max-width:920px;margin:0 0 20px;align-items:flex-start}
+.message.user{margin-left:auto;justify-content:flex-end;max-width:720px}
+.msg-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;color:white;font-weight:800}
+.msg-body{min-width:0;max-width:calc(100% - 45px)}
+.message.user .msg-body{display:flex;flex-direction:column;align-items:flex-end}
+.msg-head{display:flex;align-items:center;gap:8px;margin:0 0 7px 2px}
+.msg-head strong{font-size:12px;font-weight:700}
+.role{color:#9b9289;font-size:10px}
+.msg-time{color:#aaa198;font-size:10px;margin-left:auto}
+.msg-card{background:#fff;border:1px solid #eee8e2;border-radius:4px 15px 15px 15px;padding:13px 15px;line-height:1.72;box-shadow:0 3px 10px rgba(60,44,30,.025);font-size:13px;color:#38342f;white-space:pre-wrap;word-break:break-word}
+.message.user .msg-card{background:#e4f1d9;border:1px solid #d8e8cc;border-radius:15px 4px 15px 15px;max-width:560px;padding:10px 14px}
+.message.error .msg-card{background:#fdf3f3;border-color:#e5bcbc;color:#a12a2a}
+.msg-foot{display:flex;align-items:center;gap:8px;margin:7px 3px 0;color:#a49b92;font-size:10px}
+.tag{border-radius:5px;padding:2px 6px;background:#f2eee9;color:#81776e;font-size:10px}
+.scheduler-line{display:flex;align-items:center;gap:9px;max-width:500px;margin:2px auto 18px;color:#8d857d;font-size:11px}
+.scheduler-line:before,.scheduler-line:after{content:"";height:1px;background:#eee8e1;flex:1}
+.scheduler-pill{background:#f3f0eb;border:1px solid #ebe5de;border-radius:20px;padding:6px 11px;white-space:nowrap}
+.conclusion{margin:6px auto 8px;max-width:760px;border:1px solid #e3d8ca;border-radius:14px;background:#fffdf8;box-shadow:var(--shadow);overflow:hidden}
+.conclusion .head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #efe6da;background:#fbf5ec}
+.conclusion .head strong{font-size:13px}
+.conclusion .head .tag{background:#f1e5d5;color:#9a6a45}
+.conclusion .body{padding:14px 16px;white-space:pre-wrap;line-height:1.75;font-size:13px;color:#3c372f}
+.conclusion .err{color:#a12a2a;font-size:12px;padding:0 16px 12px}
+.typing{display:flex;align-items:center;gap:9px;color:#898078;font-size:11px;margin:0 0 10px 45px}
+.typing-dots{display:flex;gap:3px}
+.typing-dots i{width:4px;height:4px;border-radius:50%;background:#9b9288;animation:bounce 1s infinite alternate}
+.typing-dots i:nth-child(2){animation-delay:.2s}.typing-dots i:nth-child(3){animation-delay:.4s}
+@keyframes bounce{to{transform:translateY(-4px);opacity:.45}}
+.empty{color:#a39a91;font-size:13px;text-align:center;padding:44px 0}
+.composer-wrap{flex:0 0 auto;padding:12px clamp(16px,4vw,56px) 14px;border-top:1px solid var(--line);background:#faf8f5}
+.composer-hint{display:flex;justify-content:space-between;align-items:center;color:#9a9188;font-size:11px;margin:0 2px 7px}
+.composer{border:1px solid #ddd3c8;background:#fffdfa;border-radius:15px;box-shadow:0 4px 15px rgba(69,49,32,.035);padding:11px 12px 8px}
+.composer textarea{width:100%;resize:none;border:0;outline:0;background:transparent;min-height:38px;max-height:110px;font-size:13px;color:var(--text);line-height:1.6}
+.composer textarea::placeholder{color:#aaa198}
+.composer-tools{display:flex;align-items:center;justify-content:space-between}
+.tool-left{display:flex;gap:5px;align-items:center;color:#9a9188;font-size:11px}
+.send-btn{width:33px;height:33px;border:0;border-radius:10px;background:#b6d69f;color:#fff;font-size:15px}
+.send-btn:hover{background:#8dbd70}
+.send-btn:disabled{background:#ddd4c8;cursor:default}
+.composer-note{font-size:10px;color:#aaa198;margin:6px 3px 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(15px);background:#302c28;color:#fff;padding:10px 15px;border-radius:10px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="title-wrap"><h1 id="title">Muse 群聊</h1><span class="mode">DISCUSSION</span></div>
+    <div class="top-actions">
+      <button class="subtle-btn" id="btn-setup">运行详情</button>
+      <button class="stop-btn" id="btn-stop" disabled>结束讨论</button>
+      <button class="icon-btn" id="btn-new" title="新讨论">＋</button>
+    </div>
+  </header>
+
+  <section class="content">
+    <div class="discussion-info">
+      <div class="members">
+        <div class="member-stack" id="memberStack"></div>
+        <div class="member-label" id="memberLabel">还没有开始讨论</div>
+      </div>
+      <div class="run-meta" id="runMeta"><span><i class="live-dot off"></i>空闲</span></div>
+    </div>
+
+    <div class="setup" id="setup">
+      <div class="grid">
+        <div>
+          <label for="topic">话题</label>
+          <textarea id="topic" placeholder="例：这个仓库的规则引擎应该怎么拆分？"></textarea>
+        </div>
+        <div>
+          <label for="mode">方式</label>
+          <select id="mode">
+            <option value="independent">独立回答（互不可见）</option>
+            <option value="collaborative">协作讨论（后者可见前者）</option>
+          </select>
+        </div>
+        <div>
+          <label for="rounds">轮次</label>
+          <select id="rounds"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+        </div>
+      </div>
+      <div class="rows" id="rows"></div>
+      <div class="setup-actions">
+        <button class="ghost" id="add">＋ 添加角色</button>
+        <button class="primary" id="start">开始讨论</button>
+        <span class="setup-note">2–5 个角色 · 模型来自 DSH 已配置 provider</span>
+      </div>
+    </div>
+
+    <div class="timeline" id="timeline">
+      <div class="empty">配置好角色后点「开始讨论」。<br/>独立回答 = 互不可见；协作讨论 = 后者可见前者。</div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer-hint"><span id="composerHint">发送到讨论 · 全体成员可见</span><span>Enter 发送 · Shift + Enter 换行</span></div>
+      <div class="composer">
+        <textarea id="messageInput" rows="1" placeholder="追问或补充想法…（开始讨论后可发送）"></textarea>
+        <div class="composer-tools">
+          <div class="tool-left" id="composerTools">等待开始</div>
+          <button class="send-btn" id="send" title="发送" disabled>➤</button>
+        </div>
+      </div>
+      <div class="composer-note">追问会保留历史并让全员再走一轮；结论由记录员整理，不判断谁对。</div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const API = "/muse-chat/api";
+  const PALETTE = ["#292b2c", "#111111", "#b9c9c2", "#786347", "#b45e43"];
+  const state = { providers: [], rows: [], sessionId: null, timer: null, session: null };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const hhmm = (iso) => {
+    const d = iso ? new Date(iso) : new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  };
+
+  function toast(message) {
+    const el = $("toast");
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2100);
+  }
+
+  async function api(path, options) {
+    const res = await fetch(API + path, Object.assign({ headers: { "content-type": "application/json" } }, options));
+    let body = null;
+    try { body = await res.json(); } catch { body = null; }
+    if (!res.ok || !body || body.ok === false) {
+      throw new Error(body && body.error ? body.error.message : "HTTP " + res.status);
+    }
+    return body;
+  }
+
+  function firstProviderWithModels() {
+    return state.providers.find((p) => p.models && p.models.length > 0) || state.providers[0] || null;
+  }
+  function providerOptions(selected) {
+    return state.providers.map((p) =>
+      '<option value="' + esc(p.id) + '"' + (p.id === selected ? " selected" : "") + ">" + esc(p.name) + "</option>"
+    ).join("");
+  }
+  function modelOptions(providerId, selected) {
+    const provider = state.providers.find((p) => p.id === providerId);
+    const models = provider ? provider.models : [];
+    if (!models.length) return '<option value="">（无模型）</option>';
+    return models.map((m) =>
+      '<option value="' + esc(m.id) + '"' + (m.id === selected ? " selected" : "") + ">" + esc(m.name) + "</option>"
+    ).join("");
+  }
+  function defaultModel(providerId) {
+    const provider = state.providers.find((p) => p.id === providerId);
+    return provider && provider.models[0] ? provider.models[0].id : "";
+  }
+
+  function renderRows() {
+    $("rows").innerHTML = state.rows.map((row, i) =>
+      '<div class="prow" data-i="' + i + '">' +
+        '<input data-f="name" value="' + esc(row.name) + '" placeholder="角色名" />' +
+        '<select data-f="provider">' + providerOptions(row.provider) + "</select>" +
+        '<select data-f="model">' + modelOptions(row.provider, row.model) + "</select>" +
+        '<input data-f="persona" value="' + esc(row.persona) + '" placeholder="一句话设定（可选）" />' +
+        '<button class="del" data-act="remove" title="移除">✕</button>' +
+      '</div>'
+    ).join("");
+  }
+
+  function syncRow(i) {
+    const el = document.querySelector('.prow[data-i="' + i + '"]');
+    if (!el) return;
+    const row = state.rows[i];
+    el.querySelectorAll("[data-f]").forEach((input) => { row[input.dataset.f] = input.value; });
+  }
+
+  function addRow(provider, model) {
+    if (state.rows.length >= 5) { toast("最多 5 个角色"); return; }
+    const preferred = provider || (firstProviderWithModels() ? firstProviderWithModels().id : "");
+    state.rows.push({ name: "成员" + (state.rows.length + 1), provider: preferred, model: model || defaultModel(preferred), persona: "" });
+    renderRows();
+  }
+
+  async function loadModels() {
+    try {
+      const data = await api("/models");
+      state.providers = data.providers || [];
+      if (!state.providers.length) { toast("宿主没有可用模型：先在 DSH 配置 provider"); return; }
+      if (!state.rows.length) { addRow(); addRow(); } else { renderRows(); }
+    } catch (error) {
+      toast("加载模型失败：" + error.message);
+    }
+  }
+
+  function memberMini(member, index) {
+    const color = PALETTE[index % PALETTE.length];
+    return '<div class="mini" style="background:' + color + '" title="' + esc(member.name) + '">' + esc(String(member.name || "?").slice(0, 1)) + "</div>";
+  }
+
+  function renderInfo() {
+    const session = state.session;
+    if (!session) {
+      $("memberStack").innerHTML = state.rows.map((row, i) => memberMini(row, i)).join("");
+      $("memberLabel").innerHTML = state.rows.length ? "<b>" + state.rows.length + " 位角色</b> · 待开始" : "还没有开始讨论";
+      $("runMeta").innerHTML = '<span><i class="live-dot off"></i>空闲</span>';
+      return;
+    }
+    $("memberStack").innerHTML = session.participants.map((p, i) => memberMini(p, i)).join("");
+    $("memberLabel").innerHTML = "<b>" + session.participants.length + " 位 Agent</b> · " + (session.mode === "independent" ? "独立回答" : "共享群聊");
+    const status = session.status;
+    const label = { running: "正在讨论", done: "已结束", failed: "失败", stopped: "已停止" }[status] || status;
+    $("runMeta").innerHTML =
+      '<span><i class="live-dot' + (status === "running" ? "" : " off") + '"></i>' + esc(label) + "</span>" +
+      "<span>" + (session.mode === "independent" ? "互不可见" : "轮流发言") + "</span>" +
+      "<span>发言 " + session.messages.filter((m) => m.kind !== "user").length + "</span>";
+  }
+
+  function renderMessage(message, index) {
+    if (message.kind === "user" || message.kind === "topic") {
+      return '<div class="message user"><div class="msg-body"><div class="msg-card">' + esc(message.text) + "</div>" +
+        '<div class="msg-foot"><span>你</span><span>' + hhmm(message.createdAt) + "</span></div></div></div>";
+    }
+    const member = state.session ? state.session.participants.find((p) => p.name === message.name) : null;
+    const idx = member && state.session ? state.session.participants.indexOf(member) : index;
+    const color = PALETTE[idx % PALETTE.length];
+    const round = message.round ? '<span class="role">第 ' + message.round + " 轮</span>" : "";
+    const errorClass = message.kind === "error" ? " error" : "";
+    return '<div class="message' + errorClass + '">' +
+      '<div class="msg-avatar" style="background:' + color + '">' + esc(String(message.name || "?").slice(0, 1)) + "</div>" +
+      '<div class="msg-body"><div class="msg-head"><strong>' + esc(message.name) + "</strong>" + round +
+      '<span class="msg-time">' + hhmm(message.createdAt) + "</span></div>" +
+      '<div class="msg-card">' + esc(message.text) + "</div>" +
+      '<div class="msg-foot"><span class="tag">' + (message.kind === "error" ? "调用失败" : "发言") + "</span></div>" +
+      "</div></div>";
+  }
+
+  function renderTimeline() {
+    const session = state.session;
+    const timeline = $("timeline");
+    if (!session) {
+      timeline.innerHTML = '<div class="empty">配置好角色后点「开始讨论」。<br/>独立回答 = 互不可见；协作讨论 = 后者可见前者。</div>';
+      return;
+    }
+    const parts = [];
+    const started = session.createdAt ? "今天 · " + hhmm(session.createdAt) : "今天";
+    parts.push('<div class="date-sep">' + started + " 开始讨论</div>");
+    if (session.topic) {
+      parts.push(renderMessage({ kind: "topic", text: session.topic, createdAt: session.createdAt }, 0));
+    }
+    session.messages.forEach((message, index) => parts.push(renderMessage(message, index)));
+    if (session.status === "running") {
+      const last = session.messages[session.messages.length - 1];
+      parts.push('<div class="typing"><span class="typing-dots"><i></i><i></i><i></i></span>' +
+        (last ? "下一位成员正在整理观点…" : "等待第一位发言…") + "</div>");
+    }
+    if (session.conclusion && (session.conclusion.text || session.conclusion.error)) {
+      parts.push('<div class="conclusion"><div class="head"><strong>讨论结论</strong><span class="tag">conclusion</span></div>' +
+        '<div class="body">' + esc(session.conclusion.text || "（整理失败，以下为空）") + "</div>" +
+        (session.conclusion.error ? '<div class="err">整理失败：' + esc(session.conclusion.error) + "</div>" : "") +
+        "</div>");
+    }
+    timeline.innerHTML = parts.join("");
+    timeline.scrollTop = timeline.scrollHeight;
+  }
+
+  function renderAll() {
+    const session = state.session;
+    $("title").textContent = session ? (session.topic || "Muse 群聊") : ($("topic").value.trim() || "Muse 群聊");
+    $("mode").textContent = session ? (session.mode === "independent" ? "INDEPENDENT" : "COLLABORATIVE") : "DISCUSSION";
+    $("btn-stop").disabled = !session || session.status !== "running";
+    $("send").disabled = !session || session.status === "running";
+    $("composerTools").textContent = !session ? "等待开始" : (session.status === "running" ? "正在进行…" : "可追问");
+    $("messageInput").placeholder = !session ? "追问或补充想法…（开始讨论后可发送）" : "追问或补充想法…（Enter 发送）";
+    renderInfo();
+    renderTimeline();
+  }
+
+  function poll() {
+    if (!state.sessionId) return;
+    api("/sessions/" + state.sessionId).then((data) => {
+      state.session = data.session;
+      renderAll();
+      if (data.session.status !== "running") {
+        clearInterval(state.timer);
+        state.timer = null;
+      }
+    }).catch((error) => {
+      toast(error.message);
+      clearInterval(state.timer);
+      state.timer = null;
+    });
+  }
+
+  function startPolling() {
+    if (state.timer) clearInterval(state.timer);
+    state.timer = setInterval(poll, 900);
+  }
+
+  async function start() {
+    const participants = state.rows.map((row) => ({ name: row.name.trim(), provider: row.provider, model: row.model, persona: row.persona }));
+    if (participants.length < 2) { toast("至少需要 2 个角色"); return; }
+    if (participants.some((p) => !p.name || !p.provider || !p.model)) { toast("每个角色都需要名字、provider、model"); return; }
+    const topic = $("topic").value.trim();
+    if (!topic) { toast("先写一个话题"); return; }
+    $("start").disabled = true;
+    try {
+      const data = await api("/sessions", {
+        method: "POST",
+        body: JSON.stringify({ topic, mode: $("mode").value, rounds: Number($("rounds").value), participants }),
+      });
+      state.sessionId = data.id;
+      state.session = data.session;
+      $("setup").hidden = true;
+      renderAll();
+      startPolling();
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      $("start").disabled = false;
+    }
+  }
+
+  async function sendFollowUp() {
+    if (!state.sessionId || !state.session || state.session.status === "running") return;
+    const input = $("messageInput");
+    const text = input.value.trim();
+    if (!text) { toast("先输入一条消息"); return; }
+    input.value = "";
+    try {
+      const data = await api("/sessions/" + state.sessionId + "/follow-up", { method: "POST", body: JSON.stringify({ text }) });
+      state.session = data.session;
+      renderAll();
+      startPolling();
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+
+  async function stop() {
+    if (!state.sessionId) return;
+    try {
+      await api("/sessions/" + state.sessionId + "/stop", { method: "POST" });
+      toast("已请求停止");
+      poll();
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+
+  function reset() {
+    if (state.timer) clearInterval(state.timer);
+    state.timer = null;
+    state.sessionId = null;
+    state.session = null;
+    $("setup").hidden = false;
+    $("messageInput").value = "";
+    renderAll();
+  }
+
+  $("rows").addEventListener("input", (event) => {
+    const rowEl = event.target.closest(".prow");
+    if (rowEl) syncRow(Number(rowEl.dataset.i));
+  });
+  $("rows").addEventListener("change", (event) => {
+    const rowEl = event.target.closest(".prow");
+    if (!rowEl) return;
+    const i = Number(rowEl.dataset.i);
+    syncRow(i);
+    if (event.target.dataset.f === "provider") {
+      state.rows[i].model = defaultModel(state.rows[i].provider);
+      renderRows();
+    }
+  });
+  $("rows").addEventListener("click", (event) => {
+    const button = event.target.closest('[data-act="remove"]');
+    if (!button) return;
+    if (state.rows.length <= 2) { toast("至少保留 2 个角色"); return; }
+    state.rows.splice(Number(button.closest(".prow").dataset.i), 1);
+    renderRows();
+  });
+  $("add").addEventListener("click", () => addRow());
+  $("start").addEventListener("click", start);
+  $("stop").addEventListener("click", stop);
+  $("btn-new").addEventListener("click", reset);
+  $("btn-setup").addEventListener("click", () => {
+    $("setup").hidden = !$("setup").hidden;
+  });
+  $("send").addEventListener("click", sendFollowUp);
+  $("messageInput").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendFollowUp();
+    }
+  });
+  $("topic").addEventListener("input", () => {
+    if (!state.session) $("title").textContent = $("topic").value.trim() || "Muse 群聊";
+  });
+
+  renderAll();
+  loadModels();
+})();
+</script>
+</body>
+</html>

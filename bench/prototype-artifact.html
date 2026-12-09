@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Muse 群聊 · 成果物区原型</title>
+<style>
+  :root{
+    --text:#0f1115; --text2:#43454a; --text3:#61666b; --text4:#979da6;
+    --bg:#fff; --fill:#f5f6f7; --fill2:#f1f3f5;
+    --line:rgba(0,0,0,.05); --line2:rgba(0,0,0,.1);
+    --brand:#4d6bfe; --brand-soft:rgba(77,107,254,.08);
+    --green:#22c55e;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:24px; background:#fafbfc; color:var(--text);
+    font:13px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  h1{font-size:15px;margin:0 0 4px;font-weight:600}
+  .sub{font-size:12px;color:var(--text3);margin-bottom:18px}
+
+  /* 对比开关 */
+  .switch{display:flex;gap:6px;margin-bottom:16px}
+  .switch button{
+    font-size:12px;padding:5px 12px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line2);background:#fff;color:var(--text2);
+  }
+  .switch button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  /* 房间外壳 */
+  .room{
+    display:grid;grid-template-columns:1fr 0px;gap:0;background:var(--bg);
+    border:1px solid var(--line2);border-radius:14px;overflow:hidden;min-height:560px;
+    transition:grid-template-columns .22s ease;
+  }
+  .room.with-artifact{grid-template-columns:1fr 340px}
+  .timeline{padding:18px 20px;overflow:auto}
+  .panel{border-left:1px solid var(--line);background:#fcfcfd;padding:18px 16px;overflow:auto;display:none}
+  .room.with-artifact .panel{display:block}
+
+  /* 消息 */
+  .msg{display:flex;gap:9px;margin-bottom:18px}
+  .avatar{
+    width:26px;height:26px;border-radius:7px;flex:0 0 auto;display:flex;
+    align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;
+  }
+  .a1{background:#4d6bfe}.a2{background:#8b5cf6}.a3{background:#16a34a}
+  .body{min-width:0;flex:1}
+  .who{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+  .name{font-size:12.5px;font-weight:600;color:var(--text)}
+  .tag{
+    font-size:10px;padding:1px 6px;border-radius:999px;background:var(--brand-soft);
+    color:var(--brand);border:1px solid transparent;white-space:nowrap;
+  }
+  .tag.violet{background:rgba(139,92,246,.1);color:#7c3aed}
+  .tag.green{background:rgba(22,163,74,.1);color:#15803d}
+  .time{font-size:10.5px;color:var(--text4);margin-left:auto}
+  .bubble{
+    background:var(--fill);border-radius:9px;padding:8px 11px;color:var(--text2);
+    font-size:13px;line-height:1.7;max-width:560px;
+  }
+  .bubble.long{max-width:100%}
+  .me{justify-content:flex-end}
+  .me .bubble{background:var(--brand);color:#fff}
+
+  /* 交付物条（时间线里的一行） */
+  .deliver{
+    display:flex;align-items:center;gap:9px;margin-top:7px;max-width:560px;
+    padding:8px 11px;border:1px solid rgba(77,107,254,.25);border-radius:9px;
+    background:linear-gradient(180deg,rgba(77,107,254,.06),#fff);cursor:pointer;
+  }
+  .deliver:hover{border-color:rgba(77,107,254,.5)}
+  .deliver .ico{
+    width:24px;height:24px;border-radius:6px;background:var(--brand-soft);color:var(--brand);
+    display:flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 auto;
+  }
+  .deliver .t{font-size:12.5px;color:var(--text);font-weight:600}
+  .deliver .m{font-size:11px;color:var(--text3);margin-top:1px}
+  .deliver .go{margin-left:auto;font-size:11.5px;color:var(--brand);white-space:nowrap}
+
+  /* 成果物卡 */
+  .art{
+    background:#fff;border:1px solid var(--line2);border-radius:12px;padding:16px 15px;
+    box-shadow:0 1px 2px rgba(15,17,21,.04);
+  }
+  .art.hl{box-shadow:0 0 0 3px rgba(77,107,254,.18)}
+  .art-head{display:flex;align-items:flex-start;gap:9px;padding-bottom:11px;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .art-ico{
+    width:28px;height:28px;border-radius:8px;background:var(--brand-soft);color:var(--brand);
+    display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto;
+  }
+  .art-title{font-size:13.5px;font-weight:600;line-height:1.35}
+  .art-meta{font-size:10.5px;color:var(--text4);margin-top:2px}
+  .art-tools{margin-left:auto;display:flex;gap:4px}
+  .icon-btn{
+    width:22px;height:22px;border-radius:6px;border:0;background:transparent;color:var(--text4);
+    cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;
+  }
+  .icon-btn:hover{background:var(--fill);color:var(--text2)}
+  .sec{margin-bottom:12px}
+  .sec-h{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+  .num{
+    width:17px;height:17px;border-radius:50%;background:var(--brand-soft);color:var(--brand);
+    font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  .sec-t{font-size:12px;font-weight:600;color:var(--text)}
+  .sec-b{font-size:11.5px;color:var(--text2);line-height:1.75;padding-left:24px}
+  .sec-b li{margin:2px 0}
+  .sec-b ul{margin:0;padding-left:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+  .chip{
+    font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--fill);
+    color:var(--text3);border:1px solid var(--line);white-space:nowrap;
+  }
+  .chip.more{color:var(--brand);background:var(--brand-soft);border-color:transparent}
+
+  /* 说明 */
+  .notes{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .note{background:#fff;border:1px solid var(--line2);border-radius:10px;padding:12px 13px}
+  .note h4{margin:0 0 5px;font-size:12px;font-weight:600}
+  .note p{margin:0;font-size:11.5px;color:var(--text3);line-height:1.7}
+  .note code{background:var(--fill);padding:1px 4px;border-radius:4px;font-size:10.5px;color:var(--text2)}
+  .bad{color:#dc2626;font-weight:600}
+  .good{color:#15803d;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Muse 群聊 · 成果物区原型</h1>
+  <div class="sub">同一个房间的两种呈现：现在把长回答塞进气泡；方案是气泡保持短，成果物单独成区。</div>
+
+  <div class="switch">
+    <button id="btn-before" class="on" onclick="setMode('before')">现在：长文塞气泡</button>
+    <button id="btn-after" onclick="setMode('after')">方案：气泡 + 成果物区</button>
+  </div>
+
+  <div class="room" id="room">
+    <div class="timeline">
+      <div class="msg me">
+        <div class="body"><div class="bubble">看一下项目架构。搞清楚这个项目要干什么</div></div>
+      </div>
+
+      <div class="msg">
+        <div class="avatar a3">验</div>
+        <div class="body">
+          <div class="who"><span class="name">角色3</span><span class="tag green">验收/结论把关</span><span class="time">16:57</span></div>
+          <div class="bubble">这仓库是 demo-room，一个「产品规格库」，不放代码，只放规格文档。核心是围绕 OpenClaw 插件做的群聊 Room 系统：Plan 互不可见讨论、Topic 共享上下文、Finalize 只整理不裁决。</div>
+        </div>
+      </div>
+
+      <div class="msg">
+        <div class="avatar a1">架</div>
+        <div class="body">
+          <div class="who"><span class="name">角色1</span><span class="tag">主张/方案提出</span><span class="time">16:59</span></div>
+
+          <!-- 现在的样子：整篇塞进气泡 -->
+          <div id="long-form" class="bubble long">
+            <b>项目架构与目标分析</b><br><br>
+            <b>01 项目定位</b><br>基于 OpenClaw 的多 Agent 群聊协作系统，用于沉淀汽车诊断领域知识，支持讨论、方案共创与结论归档。<br><br>
+            <b>02 核心模块</b><br>
+            · Room 会话：支持 Plan / Topic / Finalize 三种协作模式<br>
+            · 多 Agent 协同：按角色分工（方案提出 / 风险审视 / 验收把关）<br>
+            · 知识沉淀：对讨论结论进行结构化存档（规格 / 方案 / 决议）<br><br>
+            <b>03 结论建议</b><br>该项目为「产品规格库 + 多 Agent 讨论系统」，建议按 M18–M38 规格梳理功能边界，并补充实施优先级。
+          </div>
+
+          <!-- 方案的样子：一行交付条 -->
+          <div id="deliver-bar" class="deliver" style="display:none" onclick="focusArtifact()">
+            <div class="ico">▤</div>
+            <div>
+              <div class="t">已交付《项目架构与目标分析》</div>
+              <div class="m">3 个小节 · 引用 4 个文件 · 读完约 1 分钟</div>
+            </div>
+            <div class="go">在右侧查看 →</div>
+          </div>
+
+          <div id="short-line" class="bubble" style="display:none;margin-top:7px">
+            看了目录：只有 README.md、agent.md、技术3.0.md 和 docs/，没有代码。结论：这是规格库不是代码库，实施方案需要另起仓库。
+          </div>
+        </div>
+      </div>
+
+      <div class="msg">
+        <div class="avatar a2">险</div>
+        <div class="body">
+          <div class="who"><span class="name">角色2</span><span class="tag violet">质疑/风险审视</span><span class="time">17:02</span></div>
+          <div class="bubble">整体方案可行，但需要补充评测指标（如检索 Recall@K、问答准确率）和知识更新机制的设计。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div id="artifact" class="art">
+        <div class="art-head">
+          <div class="art-ico">▤</div>
+          <div>
+            <div class="art-title">项目架构与目标分析</div>
+            <div class="art-meta">架构分析 · 2026-11-27 16:59 · 预计阅读 1 分钟</div>
+          </div>
+          <div class="art-tools">
+            <button class="icon-btn" title="回到顶部">↑</button>
+            <button class="icon-btn" title="下载">↓</button>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h"><span class="num">01</span><span class="sec-t">项目定位</span></div>
+          <div class="sec-b">基于 OpenClaw 的多 Agent 群聊协作系统，用于沉淀汽车诊断领域知识，支持讨论、方案共创与结论归档。</div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h"><span class="num">02</span><span class="sec-t">核心模块</span></div>
+          <div class="sec-b">
+            <ul>
+              <li>Room 会话：Plan / Topic / Finalize 三种协作模式</li>
+              <li>多 Agent 协同：方案提出 / 风险审视 / 验收把关</li>
+              <li>知识沉淀：结论结构化存档（规格 / 方案 / 决议）</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h"><span class="num">03</span><span class="sec-t">结论建议</span></div>
+          <div class="sec-b">该项目为「产品规格库 + 多 Agent 讨论系统」，建议按 M18–M38 规格梳理功能边界，并补充实施优先级。</div>
+        </div>
+
+        <div class="chips">
+          <span class="chip">README.md</span>
+          <span class="chip">agent.md</span>
+          <span class="chip">技术3.0.md</span>
+          <span class="chip more">+2</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="note">
+      <h4>气泡保持短</h4>
+      <p>发言仍受提示词长度目标约束（评审 160 字档）。气泡是「群里说的话」，<b>不承载全文</b>。</p>
+    </div>
+    <div class="note">
+      <h4>成果物单独成区</h4>
+      <p>长回答走交付物通道：<code>deliver</code> 动作触发，不再受字数目标限制，渲染成卡片而非气泡。</p>
+    </div>
+    <div class="note">
+      <h4>上下文只带摘要</h4>
+      <p>后续轮次里其他成员只看到「<code>已交付《…》+ 一行摘要</code>」，全文不进 transcript——避免把刚省下的上下文又还回去。</p>
+    </div>
+  </div>
+</div>
+
+<script>
+function setMode(mode){
+  const before = mode === 'before';
+  document.getElementById('btn-before').classList.toggle('on', before);
+  document.getElementById('btn-after').classList.toggle('on', !before);
+  document.getElementById('long-form').style.display = before ? 'block' : 'none';
+  document.getElementById('deliver-bar').style.display = before ? 'none' : 'flex';
+  document.getElementById('short-line').style.display = before ? 'none' : 'block';
+  document.getElementById('room').classList.toggle('with-artifact', !before);
+}
+function focusArtifact(){
+  const el = document.getElementById('artifact');
+  el.classList.add('hl');
+  el.scrollIntoView({block:'center', behavior:'smooth'});
+  setTimeout(()=>el.classList.remove('hl'), 1400);
+}
+</script>
+</body>
+</html>

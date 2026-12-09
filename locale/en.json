@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Muse group chat",
+    "description": "Turns a session's Discussion tab into a table for 2–5 members: open it from the blank-session home or the session tab bar, pick members, then send the first line. Members are read-only DSH agent sessions (they can read files and search, but cannot write or run commands) and each turn makes one request to the model you configured; the discussion is not written to the session log. When a run ends you get a conclusion card that organizes rather than arbitrates, plus a Markdown snapshot. More can refresh memory, and the memory drawer shows issues and stances. Members can only propose code changes through muse_propose; an approved proposal goes to the executor session. Sandboxed command execution is off unless MUSE_EXEC=1. Discussion text is sent to the selected member models and the recorder model; optional semantic retrieval sends memory entries and queries to a separate OpenAI-compatible gateway. Pausing replaces a cancelled member's session, and archiving does not free storage.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Muse group chat">
+  <defs>
+    <mask id="muse-icon-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="36" height="36">
+      <rect width="36" height="36" fill="#fff"/>
+      <path d="M18 13h9a4.5 4.5 0 0 1 4.5 4.5v4.8a4.5 4.5 0 0 1-4.5 4.5h-2.8L21 30v-3.2h-3a4.5 4.5 0 0 1-4.5-4.5v-4.8A4.5 4.5 0 0 1 18 13Z"
+            fill="#000" stroke="#000" stroke-width="2.4"/>
+    </mask>
+  </defs>
+  <g mask="url(#muse-icon-gap)">
+    <path d="M8 6h9.2a4.2 4.2 0 0 1 4.2 4.2v6.1a4.2 4.2 0 0 1-4.2 4.2h-2.1l-3.6 3.4v-3.4H8a4.2 4.2 0 0 1-4.2-4.2V10.2A4.2 4.2 0 0 1 8 6Z"
+          fill="#a7c4e4"/>
+  </g>
+  <path d="M18 13h9a4.5 4.5 0 0 1 4.5 4.5v4.8a4.5 4.5 0 0 1-4.5 4.5h-2.8L21 30v-3.2h-3a4.5 4.5 0 0 1-4.5-4.5v-4.8A4.5 4.5 0 0 1 18 13Z"
+        fill="#3a6ea8"/>
+</svg>
