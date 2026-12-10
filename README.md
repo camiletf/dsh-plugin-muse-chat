@@ -35,7 +35,21 @@
 
 要求 DSH `>=0.2.2-alpha.0 <0.3.0`、Node `>=22.19.0`。
 
-在 DSH 会话里用插件管理器安装本地目录：
+**从 npm 安装（推荐）**：
+
+```text
+dsh plugin --profile <profile> add @camiletf/dsh-plugin-muse-chat
+```
+
+或在 DSH 的插件页里按包名安装：
+
+```text
+@camiletf/dsh-plugin-muse-chat
+```
+
+npm 包页：https://www.npmjs.com/package/@camiletf/dsh-plugin-muse-chat
+
+**本地开发**：把目录或打包后的 tgz 交给插件管理器：
 
 ```text
 plugin_manager
@@ -43,11 +57,15 @@ plugin_manager
  target: /path/to/dsh-plugin-muse-chat
 ```
 
-或打包后安装：
-
 ```bash
 pnpm pack
 # 然后把生成的 tgz 路径传给 install_bundle
+```
+
+网络访问不了 npm 时，也可以从 GitHub Release 的 tgz 安装：
+
+```text
+https://github.com/camiletf/dsh-plugin-muse-chat/releases/download/v0.196.1/camiletf-dsh-plugin-muse-chat-0.196.1.tgz
 ```
 
 安装后刷新 Web GUI：会话里多一个「讨论」页签；在页签的空状态里点「新建群聊」就能建房间。

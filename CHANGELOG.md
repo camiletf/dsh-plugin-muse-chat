@@ -2,6 +2,24 @@
 
 > 只记录对使用者有影响的变化。逐项与 Muse 的对照见 [`docs/muse-comparison.md`](docs/muse-comparison.md)。
 
+## 0.196.1 — 安装文档 / 宿主稳定性兜底
+
+### 文档
+
+- README 的安装说明改成 **npm 优先**：`dsh plugin add @camiletf/dsh-plugin-muse-chat`，并保留本地目录、tgz 和 GitHub Release 备用；补上 npm 包页链接。
+
+### 稳定性（宿主同进程，不能让后台任务把 DSH 带崩）
+
+- 新增 `background()` 兜底：所有 `executePlan` / `runAfterInterject` / `resumePaused` / `runInterrupted` / `archiveMembers` 的 fire-and-forget 调用都接住 rejection 并打日志，不再产生 unhandledRejection。
+- 路由 handler 整体包进 try/catch：`new URL()` 解析失败不再在 try 外抛出；响应已开始时只 `res.end()`，避免二次写 header 抛错。
+- `readBody` 补 `close` 事件兜底，连接被客户端掐断时 promise 不会永远悬着。
+- 定时器里的归档调用同样接住 rejection。
+
+### 验证
+
+- `node --test test/*.test.mjs`：1103 条，1096 通过，0 失败，7 跳过。
+- `node scripts/check-release.mjs`：全部通过。
+
 ## 0.196.0 — 模型继承当前会话 / 官方品牌头像
 
 ### 模型：继承的是「你现在用的模型」
