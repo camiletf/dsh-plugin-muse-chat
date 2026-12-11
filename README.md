@@ -3,7 +3,7 @@
 > Muse 群聊：在 DeepSeek Harness 的**一个普通会话**里，让 2–5 个 Agent 就一个话题独立回答或协作讨论，
 > 最后整理出一份**只整理、不裁决**的结论，并可导出 Markdown 快照。
 
-![群聊讨论页签](https://raw.githubusercontent.com/camiletf/dsh-plugin-muse-chat/main/docs/screenshots/overview.png)
+![群聊讨论页签](https://cdn.jsdelivr.net/gh/camiletf/dsh-plugin-muse-chat@main/docs/screenshots/overview.png)
 
 ## 它是什么
 
@@ -35,9 +35,9 @@
 
 ### 界面预览
 
-![记忆整理：待审阅建议，默认不勾选](https://raw.githubusercontent.com/camiletf/dsh-plugin-muse-chat/main/docs/screenshots/dreaming.png)
+![记忆整理：待审阅建议，默认不勾选](https://cdn.jsdelivr.net/gh/camiletf/dsh-plugin-muse-chat@main/docs/screenshots/dreaming.png)
 
-![共享记忆：工作区级经验库](https://raw.githubusercontent.com/camiletf/dsh-plugin-muse-chat/main/docs/screenshots/shared.png)
+![共享记忆：工作区级经验库](https://cdn.jsdelivr.net/gh/camiletf/dsh-plugin-muse-chat@main/docs/screenshots/shared.png)
 
 ## 安装
 
