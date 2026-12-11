@@ -961,5 +961,95 @@ test("闸门：主流模型厂商都有官方 logo 映射", () => {
   assert.match(client, /if \(\/doubao\|bytedance\|volcengine\|seed-/, "模型名要能认出豆包/字节");
 });
 
+test("闸门：Dreaming M1 的路由 / UI / 私有 patch 都在", () => {
+  const host = read("../lib/index.js");
+  assert.match(host, /createDreams/);
+  assert.match(host, /"POST \/muse-chat\/api\/dreams"/);
+  assert.match(host, /dreamReject/);
+  const dream = read("../lib/runtime/dream.js");
+  assert.match(dream, /export function createDreams/);
+  assert.match(dream, /E_MUSE_DREAM_STALE/);
+  assert.match(dream, /baseVersion/);
+  const memory = read("../lib/runtime/memory.js");
+  assert.match(memory, /t: "patched"/, "私有库要能重放 patch");
+  const client = read("../lib/client.js");
+  assert.match(client, /function DreamPanel/);
+  assert.match(client, /整理本房间/);
+  assert.match(client, /记忆整理/);
+  assert.match(client, /\['dream', '整理'/, "ViewSwitch 要有整理页签");
+});
+
+test("闸门：Dreaming M2 的定时 / 取消 / 撤销 / 设置都在", () => {
+  const host = read("../lib/index.js");
+  assert.match(host, /createDreamSettings/);
+  assert.match(host, /createDreamScheduler/);
+  assert.match(host, /dreamCancel/);
+  assert.match(host, /dreamRollback/);
+  assert.match(host, /"GET \/muse-chat\/api\/dream-settings"/);
+  const dream = read("../lib/runtime/dream.js");
+  assert.match(dream, /export function createDreamScheduler/);
+  assert.match(dream, /DREAM_INTERVALS/);
+  assert.match(dream, /const rollback = \(id, opIds/);
+  const client = read("../lib/client.js");
+  assert.match(client, /const rollbackRun/);
+  assert.match(client, /saveSettings/);
+  assert.match(client, /自动/);
+  const memory = read("../lib/runtime/memory.js");
+  assert.match(memory, /t: "removed"/, "撤销要能从私有库删除");
+});
+
+test("闸门：Dreaming 收件箱 / 生命周期 / 徽章", () => {
+  const host = read("../lib/index.js");
+  assert.match(host, /pendingCount/);
+  assert.match(host, /roomPayload/);
+  const dream = read("../lib/runtime/dream.js");
+  assert.match(dream, /MAX_STORED_RUNS/);
+  assert.match(dream, /status: "interrupted"/);
+  assert.match(dream, /const pendingCount/);
+  assert.match(dream, /trigger === "auto"/);
+  const client = read("../lib/client.js");
+  assert.match(client, /dreamPending/);
+  assert.match(client, /本房间/);
+  assert.match(client, /全部/);
+  assert.match(client, /重试/);
+  assert.match(client, /待审阅/);
+});
+
+test("闸门：Dreaming M3 共享记忆 / 投影", () => {
+  const memory = read("../lib/runtime/memory.js");
+  assert.match(memory, /export function createSharedStore/);
+  assert.match(memory, /shared-memory\.jsonl/);
+  const host = read("../lib/index.js");
+  assert.match(host, /createSharedStore/);
+  assert.match(host, /"GET \/muse-chat\/api\/shared-memory"/);
+  const dream = read("../lib/runtime/dream.js");
+  assert.match(dream, /scope === "shared"/);
+  assert.match(dream, /promotedToShared/);
+  assert.match(dream, /owner === "shared"/);
+  const projection = read("../lib/runtime/projection.js");
+  assert.match(projection, /sharedStore\.list\(\)/);
+  const client = read("../lib/client.js");
+  assert.match(client, /整理共享记忆/);
+  assert.match(client, /shared-memory/);
+});
+
+test("闸门：Dreaming Q 预算 / profile 证据 / 单条撤销 / eval", () => {
+  const dream = read("../lib/runtime/dream.js");
+  assert.match(dream, /dailyBudgetTokens/);
+  assert.match(dream, /const addSpend =/);
+  assert.match(dream, /function profileEvidence/);
+  assert.match(dream, /const rollback = \(id, opIds/);
+  assert.match(dream, /remainingApplied/);
+  const host = read("../lib/index.js");
+  assert.match(host, /dailyBudgetTokens/);
+  assert.match(host, /dreams\.rollback\(dreamRollback\[1\], Array\.isArray\(payload\.ops\)/);
+  const client = read("../lib/client.js");
+  assert.match(client, /dailyBudgetTokens/);
+  assert.match(client, /撤销这条/);
+  assert.match(client, /fmtTokens/);
+  const evalSource = read("../test/dream-eval.test.mjs");
+  assert.match(evalSource, /eval：重复主张/);
+});
+
 
 

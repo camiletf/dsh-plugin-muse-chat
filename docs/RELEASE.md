@@ -21,7 +21,7 @@ node scripts/check-release.mjs --full   # 自动项 + npm test
 
 ## 手工检查
 
-7. **测试**：`npm test` 全绿（Windows / Node 24.21.0 实测 1103 条：1096 通过 / 7 跳过）；
+7. **测试**：`npm test` 全绿（Windows / Node 24.21.0 实测 1139 条：1132 通过 / 7 跳过）；
 8. **界面**：重新加载插件后刷新 Web GUI，确认
    - 会话里出现「讨论」页签，能发起讨论；
    - 输入框上方有「自动 / 单答 / 多角度 / 讨论」；

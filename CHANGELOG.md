@@ -2,6 +2,140 @@
 
 > 只记录对使用者有影响的变化。逐项与 Muse 的对照见 [`docs/muse-comparison.md`](docs/muse-comparison.md)。
 
+## 0.201.0 — Dreaming Q：预算 / profile 证据 / 单条撤销 / 评估夹具
+
+### 预算
+
+- `dream-settings.json` 新增 `dailyBudgetTokens`（默认 200k，可设不限/100k/500k/2M）与 `spentTokens/spentDay`。
+- 自动整理启动前检查当日预算，超了直接跳过并 warn；手动整理不受限。
+- 记录每次 run 的 input/output/total tokens；UI 显示耗时 + tokens，以及「今日已用 / 预算」。
+- `POST /muse-chat/api/dream-settings` 支持 `dailyBudgetTokens`。
+
+### profile 证据
+
+- 私有记忆的 `sourceRefs` 会回到原房间取最多 2 条原话片段（每条 300 字），只给被引用的消息，不把整段 room 记忆带进 profile prompt。
+
+### 单条撤销
+
+- `POST /dreams/:id/rollback` 支持 `{ ops: [id] }`，只回滚选中的已应用建议；其余保持 applied，全部回滚后 run 才变 rolledback。
+- UI 每个已应用 op 增加「撤销这条」。
+
+### 质量夹具
+
+- 新增 `test/dream-eval.test.mjs`：重复主张合并、冲突替换、无操作、编造 id、decision/fact 非法合并五类回归。
+
+### 验证
+
+- `node --test test/*.test.mjs`：1139 条，1132 通过，0 失败，7 跳过。
+- 新增 `test/dream-q.test.mjs`：预算、usage 记账、profile 证据、单条撤销。
+- README 增加三张界面预览（`docs/screenshots/overview.png`、`dreaming.png`、`shared.png`），`check-release` 会校验存在并被引用。
+
+## 0.200.0 — Dreaming M3：共享记忆
+
+### 共享库
+
+- 新增 `shared-memory.jsonl` + `createSharedStore`：工作区级 append-only 记忆库，所有房间可召回。
+- room dream 的 `promote` 现在支持 `owner: "shared"`：把跨房间有用的 lesson/claim 提升到共享库；撤销时删除共享副本。
+- 新增 `scope: "shared"` 的 Dream：单独整理共享库（merge / supersede / archive / create），同样走 review、版本 hash、cancel、rollback。
+- 投影层把 shared 记忆并入成员上下文，所有房间都能检索到；`GET /muse-chat/api/shared-memory` 可列出共享库。
+
+### UI / API
+
+- 「整理」页签增加「共享」范围：显示共享库摘要、整理共享记忆、共享 run。
+- promote op 显示 `→ 共享` / `→ profile` 目标。
+- `GET /muse-chat/api/dreams?scope=shared` 只返回共享 run；`POST /dreams` 接受 `scope: "shared"`。
+
+### 验证
+
+- `node --test test/*.test.mjs`：1128 条，1121 通过，0 失败，7 跳过。
+- 新增 `test/shared-memory.test.mjs`：shared store 重放、promote/rollback、shared dream merge/rollback、投影召回。
+
+## 0.199.0 — Dreaming P0：收件箱、生命周期、评审安全
+
+### 可见性
+
+- 「集体记忆」按钮显示待审阅徽章；房间轮询响应带 `dreamPending`，自动 run 完成后徽章会自动刷新。
+- 「整理」页签增加「本房间 / 全部」范围切换；全部范围可看到其他房间的 auto run。
+- run 卡显示 `trigger`（自动/手动）和房间名；新增筛选：待审阅 / 已应用 / 已拒绝·撤销 / 失败 / 全部，默认只看待审阅。
+
+### 生命周期
+
+- 启动时把遗留 `running` run 标为 `interrupted`，不再假装还在跑；失败/中断/过期/取消的 run 可以「重试」。
+- `dreams.jsonl` 保留最近 200 个 run，旧记录自动压缩，避免无限增长。
+- 修改自动整理设置后立即 `wake()` 调度器，不用等 30 分钟。
+
+### 评审安全
+
+- 整理建议**默认不勾选**，必须逐条选择；含 archive/supersede/promote 的应用会二次确认。
+- op 显示 before 的 kind/正文摘要、after 正文、证据 id，而不是只显示标题。
+- 所有 run 都带触发方式与房间名，便于审计“这次是谁发起的”。
+
+### 验证
+
+- `node --test test/*.test.mjs`：1123 条，1116 通过，0 失败，7 跳过。
+- 新增 `test/dream-lifecycle.test.mjs`：启动恢复、pendingCount、trigger/roomName、200 条保留策略。
+
+## 0.198.0 — Dreaming M2：定时 / 取消 / 撤销 / 设置
+
+### 调度
+
+- 新增 `dream-settings.json` + `GET/POST /muse-chat/api/dream-settings`：`auto`（默认关）+ `intervalMs`（1h/6h/24h/7d）。
+- 新增 `createDreamScheduler`：每 30 分钟检查一次；到期后为「有新记忆且版本变了」的房间起步 review run（单次最多 3 个），只生成建议，不自动应用。
+- 定时器 `unref()` + dispose 清理；失败只 warn，不拖宿主。
+
+### 取消 / 撤销
+
+- `POST /dreams/:id/cancel`：AbortSignal 真正中止模型调用；状态 `cancelled`，不写记忆。
+- `POST /dreams/:id/rollback`：只对已应用的 run；按 before 快照反向恢复目标，删除 merge/create/promote 产生的新条目；状态 `rolledback`。
+- 私有库新增 `removed` 记录与 `update(..., { replace: true })`，撤销后重放可恢复。
+- 应用/撤销都做版本 hash 校验；应用后记忆又变了会返回 `stale`，不覆盖。
+
+### 证据片段
+
+- room dream 的每一条候选记忆会带最多 2 条 `sourceRefs` 原话片段（每条 300 字），只用于核对；profile dream 不读房间 transcript。
+
+### 迁移开关
+
+- `MUSE_DREAM_INLINE=0` 时关闭 finalize 里的确定性 consolidate/archive，交给 Dream 处理；默认仍开启以保持旧行为。
+
+### UI
+
+- 「整理」页签增加：自动整理开关、间隔选择、取消运行、撤销已应用的整理。
+- 状态新增 `cancelled` / `rolledback`。
+
+### 验证
+
+- `node --test test/*.test.mjs`：1118 条，1111 通过，0 失败，7 跳过。
+- 新增 `test/dream-m2.test.mjs`：rollback（room/profile）、cancel（AbortSignal）、evidence 片段、settings/定时器。
+
+## 0.197.0 — Dreaming M1：记忆维护与讨论解耦
+
+### 新能力
+
+- 新增 `lib/runtime/dream.js` + `dreams.jsonl`：Dream 在后台读记忆快照，产出**可审阅的 diff**，默认不自动应用。
+- 支持两种范围：当前房间（`room`）、当前成员的私有记忆（`profile`）。
+- 操作：`merge`（合并成 insight）、`supersede`（新结论替换旧结论）、`archive`（归档低价值/超期）、`promote`（提升到某 profile 私有库）、`create`（新建 insight/lesson，必须带证据）。
+- 安全：单飞锁、版本 hash（变了就 `stale`，不部分应用）、room run 看不到 private 记忆、所有后台异常走 `background()` 兜底。
+- 私有库支持 append-only 的 `patched` 记录 + `update()`，Dream 可以合并/归档私有记忆而不重写文件。
+
+### UI
+
+- 「集体记忆」抽屉新增第三个页签 **整理**：整理本房间 / 整理该 Profile、运行状态、逐条勾选应用、全部拒绝、stale/失败提示。
+- 应用后刷新房间；被合并/替换的条目沿用现有 `superseded` 样式，新条目带 `createdBy: "dream"`。
+
+### API
+
+- `POST /muse-chat/api/dreams`（202，后台运行）
+- `GET /muse-chat/api/dreams?roomId=|profileId=`
+- `GET /muse-chat/api/dreams/:id`
+- `POST /muse-chat/api/dreams/:id/apply` `{ ops?: string[] }`
+- `POST /muse-chat/api/dreams/:id/reject` `{ ops?: string[] }`
+
+### 验证
+
+- `node --test test/*.test.mjs`：1112 条，1105 通过，0 失败，7 跳过。
+- 新增 `test/dream.test.mjs`：review/apply、私有隔离、profile patch 重放、未知 id、stale、promote/create、reject、空候选。
+
 ## 0.196.1 — 安装文档 / 宿主稳定性兜底
 
 ### 文档

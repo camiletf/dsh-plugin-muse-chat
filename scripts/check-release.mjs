@@ -111,6 +111,20 @@ check("icon.svg 可解码、尺寸合规", () => {
   return `${bytes} bytes`;
 });
 
+check("README 界面截图存在且被引用", () => {
+  const readme = read("README.md");
+  const shots = ["overview.png", "dreaming.png", "shared.png"];
+  for (const name of shots) {
+    const path = join(root, "docs/screenshots", name);
+    if (!existsSync(path)) throw new Error(`缺少 docs/screenshots/${name}`);
+    const bytes = readFileSync(path);
+    if (bytes.length < 10_000) throw new Error(`截图过小：${name}`);
+    if (bytes[0] !== 0x89 || bytes.toString("ascii", 1, 4) !== "PNG") throw new Error(`不是 PNG：${name}`);
+    if (!readme.includes(name)) throw new Error(`README 未引用 ${name}`);
+  }
+  return `${shots.length} 张 PNG`;
+});
+
 if (full) {
   check("npm test", () => {
     const run = spawnSync("npm", ["test"], { cwd: root, encoding: "utf8", shell: process.platform === "win32" });

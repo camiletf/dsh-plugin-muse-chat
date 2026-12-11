@@ -3,7 +3,7 @@
 > Muse 群聊：在 DeepSeek Harness 的**一个普通会话**里，让 2–5 个 Agent 就一个话题独立回答或协作讨论，
 > 最后整理出一份**只整理、不裁决**的结论，并可导出 Markdown 快照。
 
-![群聊讨论页签](docs/screenshots/overview.png)
+![群聊讨论页签](https://raw.githubusercontent.com/camiletf/dsh-plugin-muse-chat/main/docs/screenshots/overview.png)
 
 ## 它是什么
 
@@ -30,6 +30,14 @@
 | 导出到工作区 | 点一下写入 `docs/muse-artifacts/`，默认不覆盖（撞名 -2）；远程工作区需要宿主侧的写入能力，拿不到时明确返回 `REMOTE_WRITE_UNAVAILABLE`，不会退回写本地镜像 |
 | 事件日志 | 每房间一个 jsonl，只追加增量；旧单文件启动时一次性迁移并保留 `.bak` |
 | 会话清理 | 「更多」里查看活跃/被替换/脏会话，预检（dryRun）后确认归档；归档不释放存储 |
+| 记忆整理（Dreaming） | 后台读最近讨论的记忆，产出合并/替换/归档/提升/新建建议；默认只出 diff，人确认后才写回，不自动改记忆 |
+| 共享记忆 | 工作区级共享库；房间里的 lesson/claim 可提升到 `shared`，所有房间的成员上下文/检索都能召回 |
+
+### 界面预览
+
+![记忆整理：待审阅建议，默认不勾选](https://raw.githubusercontent.com/camiletf/dsh-plugin-muse-chat/main/docs/screenshots/dreaming.png)
+
+![共享记忆：工作区级经验库](https://raw.githubusercontent.com/camiletf/dsh-plugin-muse-chat/main/docs/screenshots/shared.png)
 
 ## 安装
 
@@ -82,6 +90,23 @@ https://github.com/camiletf/dsh-plugin-muse-chat/releases/download/v0.196.1/cami
 
 成员发言与结论整理走宿主已配置的 `llm`；可选的语义检索（embedding + rerank）走单独的
 OpenAI 兼容网关，凭据取宿主 credentials 的 `MUSE_SEMANTIC_API_KEY` 或环境变量，插件本身不落盘任何密钥。
+
+### 记忆整理（Dreaming）
+
+打开「集体记忆」抽屉 → **整理** 页签：
+
+1. 点「整理本房间」，或选一位成员后点「整理该 Profile」（私有记忆）；
+2. Dream 在后台读一份记忆快照，产出一份**建议列表**（合并 / 替换 / 归档 / 提升 / 新建）；
+3. 默认不自动应用，建议也**默认不勾选**；逐条勾选后点「应用选中」，或「全部拒绝」。含归档/替换/提升的操作会二次确认；运行中可以「取消」，应用之后可以整轮「撤销」或「撤销这条」，失败/中断可以「重试」；
+4. 顶部可切换「本房间 / 全部 / 共享」，默认只看待审阅；`自动` 打开后只生成建议，不会自动应用；
+5. 房间整理可以把 lesson/claim 提升到 `shared`；「共享」范围能查看共享库并单独整理共享记忆；
+6. 自动整理有每日 token 预算（默认 200k，可设不限/100k/500k/2M），超了自动跳过；手动整理不受限；
+7. 应用前会重算记忆版本；如果整理期间记忆变了，会提示 `stale`，重新整理即可。
+
+共享记忆会并入所有房间的成员上下文和检索；私有记忆仍然按 profileId 隔离。
+Profile 整理的证据片段只来自该成员私有记忆的 `sourceRefs`，不会把整段房间记忆带进 prompt。
+
+整理不会在 finalize 里同步调用，也不改检索排序；应用后才会写 `memoryEvents` / 私有库 / 共享库。
 
 ## 结构
 

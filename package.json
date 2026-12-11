@@ -1,6 +1,6 @@
 {
   "name": "@camiletf/dsh-plugin-muse-chat",
-  "version": "0.196.1",
+  "version": "0.201.0",
   "description": "Muse 群聊：在 DeepSeek Harness 的一个会话里，让 2–5 个只读成员独立回答或协作讨论，产出结论卡与 Markdown 快照，并带议题/立场记忆。",
   "type": "module",
   "main": "lib/index.js",
