@@ -1,1 +1,1 @@
-![Three members discussing in a session tab beside a conclusion summary](preview.svg)
+![Muse discussion tab with a memory curation drawer showing reviewable suggestions](preview.svg)
